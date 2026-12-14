@@ -1,4 +1,5 @@
 'use strict';
+
 /* ================= Tiện ích ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -8,21 +9,21 @@ const fmt = (v, d) => (v === null || v === undefined || Number.isNaN(v)) ? '—'
 const trimNum = n => String(+Number(n).toFixed(2));
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
-const svgI = (d, size = 22) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const svgI = (d, size = 22) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ico = {
-  logo: svgI('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 3v18" style="stroke:var(--t-bad)"/><path d="M12.5 8h4M12.5 12h4M12.5 16h2.5"/>', 24),
+  logo: svgI('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 3v18"/><path d="M12.5 8h4M12.5 12h4M12.5 16h2.5"/>', 21),
   plus: svgI('<path d="M12 5v14M5 12h14"/>'),
   trash: svgI('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>', 20),
   check: svgI('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18),
   target: svgI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', 18),
   warn: svgI('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/>', 18),
   close: svgI('<path d="M6 6l12 12M18 6L6 18"/>'),
-  sliders: svgI('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
-  swap: svgI('<path d="M8 4v14M8 18l-3-3M8 18l3-3M16 20V6M16 6l-3 3M16 6l3 3"/>'),
-  theme: svgI('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>')
+  sliders: svgI('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', 18),
+  swap: svgI('<path d="M8 4v14M8 18l-3-3M8 18l3-3M16 20V6M16 6l-3 3M16 6l3 3"/>', 18),
+  theme: svgI('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>', 19)
 };
 
-/* ================= Trạng thái ================= */
+/* ================= Trạng thái & Dữ liệu mẫu ================= */
 const DEF_SCALE = [['A', 8.5, 4], ['B+', 8, 3.5], ['B', 7, 3], ['C+', 6.5, 2.5], ['C', 5.5, 2], ['D+', 5, 1.5], ['D', 4, 1], ['F', 0, 0]];
 const defScale = () => DEF_SCALE.map(([l, m, g]) => ({ l, min: String(m), gp: String(g) }));
 const defHs = () => ({ wTx: '1', wGk: '2', wCk: '3', wY1: '1', wY2: '2', dec: '1', style: 'old', cuts: ['8', '6.5', '5', '3.5'] });
@@ -33,39 +34,56 @@ const mkSub = (name, t1, t2) => ({ id: uid(), name, w: '1', t: { 1: t1 || blankT
 const mkCourse = (name, cr, sc, o) => Object.assign({ id: uid(), name, cr: String(cr), sc: String(sc), on: true, rt: false }, o || {});
 
 const sampleHS = () => [
-  mkSub('Toán', T([8, 9, 7.5], 8.5, 9), T([8.5, 9], 9, '')),
-  mkSub('Ngữ văn', T([7, 7.5, 8], 7, 7.5), T([7.5, 8], 7.5, '')),
-  mkSub('Tiếng Anh', T([9, 10, 9], 9.5, 9), T([9, 9.5], '', '')),
-  mkSub('Vật lí', T([6.5, 7, 8], 6, 7)),
-  mkSub('Hóa học', T([7, 8, 7.5], 8, 8.5)),
-  mkSub('Sinh học', T([8, 8, 9], 8.5, 8)),
-  mkSub('Lịch sử', T([7, 6.5, 8], 7.5, 7)),
-  mkSub('Địa lí', T([8, 9, 8], 8, 9))
+  mkSub('Toán', T([8.5, 9, 8], 8.5, 9.2), T([8.5, 9, 8.5], 9, 9.5)),
+  mkSub('Ngữ văn', T([7.5, 7.5, 8], 7.5, 8), T([7.5, 8, 8], 8, 8.2)),
+  mkSub('Tiếng Anh', T([9, 9.5, 9], 9.5, 9.2), T([9, 9.5, 10], 9.5, 9.5)),
+  mkSub('Vật lí', T([7.5, 8, 8], 7.5, 8), T([8, 8.5], 8, 8.5)),
+  mkSub('Hóa học', T([7.5, 8, 7.5], 8, 8.5), T([8, 8.5], 8.5, 8.5)),
+  mkSub('Sinh học', T([8, 8.5, 9], 8.5, 8), T([8.5, 9], 8.5, 9)),
+  mkSub('Lịch sử', T([7.5, 8, 8], 7.5, 8), T([8, 8.5], 8, 8.5)),
+  mkSub('Địa lí', T([8, 9, 8.5], 8, 9), T([8.5, 9], 8.5, 9)),
+  mkSub('Tin học', T([9, 9.5, 9], 9, 9.5), T([9.5, 10], 9.5, 9.5))
 ];
 const sampleUni = () => [
   { id: uid(), name: 'HK1 2025–26', courses: [
-    mkCourse('Giải tích 1', 3, '8.5'), mkCourse('Đại số tuyến tính', 3, '7.2'), mkCourse('Vật lý đại cương 1', 3, '4.5'),
-    mkCourse('Tin học cơ sở', 2, '9.1'), mkCourse('Triết học Mác – Lênin', 3, '7.5'), mkCourse('Giáo dục thể chất 1', 1, '8', { on: false })] },
+    mkCourse('Giải tích 1', 3, '8.5'),
+    mkCourse('Đại số tuyến tính', 3, '7.6'),
+    mkCourse('Vật lý đại cương 1', 3, '5.2'),
+    mkCourse('Tin học cơ sở', 2, '9.1'),
+    mkCourse('Triết học Mác – Lênin', 3, '7.8'),
+    mkCourse('Giáo dục thể chất 1', 1, '8.5', { on: false })
+  ] },
   { id: uid(), name: 'HK2 2025–26', courses: [
-    mkCourse('Giải tích 2', 3, '6.4'), mkCourse('Xác suất thống kê', 3, 'B+'), mkCourse('Lập trình cơ bản', 3, '9.0'),
-    mkCourse('Kinh tế chính trị', 2, '7.8'), mkCourse('Vật lý đại cương 1', 3, '7.0', { rt: true })] }
+    mkCourse('Giải tích 2', 3, '7.2'),
+    mkCourse('Xác suất thống kê', 3, 'B+'),
+    mkCourse('Lập trình cơ bản', 3, '9.0'),
+    mkCourse('Kinh tế chính trị Mác – Lênin', 2, '8.0'),
+    mkCourse('Tiếng Anh cơ bản 1', 3, 'A'),
+    mkCourse('Vật lý đại cương 1', 3, '7.8', { rt: true })
+  ] },
+  { id: uid(), name: 'HK1 2026–27', courses: [
+    mkCourse('Cấu trúc dữ liệu & Giải thuật', 3, '8.8'),
+    mkCourse('Kiến trúc máy tính', 3, 'B+'),
+    mkCourse('Cơ sở dữ liệu', 3, '8.2'),
+    mkCourse('Chủ nghĩa xã hội khoa học', 2, '7.5')
+  ] }
 ];
 
 const KEY = 'so-diem-v1';
 let S = null;
 function fresh() {
   return { v: 1, mode: 'hs', theme: null, sample: true, sep: ',',
-    hs: { term: 1, target: '8', cfg: defHs(), subjects: sampleHS() },
-    uni: { tab: 'all', cfg: defUni(), plan: { target: '3.2', remain: '30' }, terms: sampleUni() } };
+    hs: { term: 1, target: '8.5', cfg: defHs(), subjects: sampleHS() },
+    uni: { tab: 'all', cfg: defUni(), plan: { target: '3.2', remain: '35' }, terms: sampleUni() } };
 }
 function normalize(o) {
   const f = fresh(), h = o.hs || {}, u = o.uni || {};
   const s = { v: 1, mode: o.mode === 'uni' ? 'uni' : 'hs', theme: o.theme === 'dark' || o.theme === 'light' ? o.theme : null, sample: !!o.sample, sep: o.sep === '.' ? '.' : ',' };
-  s.hs = { term: [1, 2, 'y'].indexOf(h.term) >= 0 ? h.term : 1, target: h.target != null ? String(h.target) : '8', cfg: Object.assign(defHs(), h.cfg || {}), subjects: Array.isArray(h.subjects) ? h.subjects : f.hs.subjects };
+  s.hs = { term: [1, 2, 'y'].indexOf(h.term) >= 0 ? h.term : 1, target: h.target != null ? String(h.target) : '8.5', cfg: Object.assign(defHs(), h.cfg || {}), subjects: Array.isArray(h.subjects) ? h.subjects : f.hs.subjects };
   if (!Array.isArray(s.hs.cfg.cuts) || s.hs.cfg.cuts.length < 4) s.hs.cfg.cuts = defHs().cuts;
   const fix = d => ({ tx: Array.isArray(d && d.tx) && d.tx.length ? d.tx.map(String) : ['', '', ''], gk: d && d.gk != null ? String(d.gk) : '', ck: d && d.ck != null ? String(d.ck) : '' });
   s.hs.subjects = s.hs.subjects.map(x => ({ id: x.id || uid(), name: String(x.name || ''), w: x.w != null ? String(x.w) : '1', t: { 1: fix((x.t || {})[1]), 2: fix((x.t || {})[2]) } }));
-  s.uni = { tab: u.tab || 'all', cfg: Object.assign(defUni(), u.cfg || {}), plan: Object.assign({ target: '3.2', remain: '30' }, u.plan || {}), terms: Array.isArray(u.terms) ? u.terms : f.uni.terms };
+  s.uni = { tab: u.tab || 'all', cfg: Object.assign(defUni(), u.cfg || {}), plan: Object.assign({ target: '3.2', remain: '35' }, u.plan || {}), terms: Array.isArray(u.terms) ? u.terms : f.uni.terms };
   if (!Array.isArray(s.uni.cfg.scale) || !s.uni.cfg.scale.length) s.uni.cfg.scale = defScale();
   if (!Array.isArray(s.uni.cfg.cuts) || s.uni.cfg.cuts.length < 5) s.uni.cfg.cuts = defUni().cuts;
   s.uni.terms = s.uni.terms.map(t => ({ id: t.id || uid(), name: String(t.name || ''), courses: (Array.isArray(t.courses) ? t.courses : []).map(c => ({ id: c.id || uid(), name: String(c.name || ''), cr: c.cr != null ? String(c.cr) : '', sc: c.sc != null ? String(c.sc) : '', on: c.on !== false, rt: !!c.rt })) }));
@@ -80,10 +98,21 @@ function wipe() {
   const t = { id: uid(), name: 'Học kỳ 1', courses: [mkCourse('', 3, '')] };
   S.uni.terms = [t]; S.uni.tab = t.id; S.sample = false;
 }
+function loadSampleData() {
+  if (S.mode === 'hs') {
+    S.hs.subjects = sampleHS();
+    S.hs.target = '8.5';
+  } else {
+    S.uni.terms = sampleUni();
+    S.uni.tab = 'all';
+    S.uni.plan = { target: '3.2', remain: '35' };
+  }
+  S.sample = true;
+}
 const curTerm = () => S.uni.terms.find(t => t.id === S.uni.tab) || null;
 const uniScale = () => L.cleanScale(S.uni.cfg.scale, defScale());
 
-/* ================= Phần đầu trang (điểm giáo viên chấm) ================= */
+/* ================= Phần tổng kết điểm & Xếp hạng % ================= */
 const RING_D = 'M22 58 C10 30 52 8 104 8 C158 8 194 28 188 56 C182 84 134 94 92 92 C46 90 6 72 12 44 C17 22 52 12 96 10';
 function heroShell(foot) {
   return `<section class="hero" id="hero">
@@ -93,6 +122,14 @@ function heroShell(foot) {
       <div class="remark" id="hRemark"></div>
     </div>
     <div class="ruler" id="hRuler"></div>
+    <div class="rank-box" id="hRank" hidden>
+      <div class="rank-head">
+        <span class="rank-title">Xếp hạng theo tỉ lệ phần trăm</span>
+        <span class="rank-badge tint" id="hRankBadge"></span>
+      </div>
+      <div class="rank-bar"><i id="hRankFill" style="width:1%"></i></div>
+      <div class="rank-scale"><span>1%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+    </div>
     <div class="stats" id="hStats"></div>
     <p class="h-note" id="hNote"></p>
     ${foot || ''}
@@ -110,11 +147,29 @@ function rulerHTML(bands, max, step) {
 }
 function setHero(d) {
   const tone = d.cl ? `var(--t-${d.cl.tone})` : null;
+  const rk = S.mode === 'uni' ? L.uniPctRank(d.value, d.max) : L.pctRank(d.value, d.max);
   $('#hEye').textContent = d.eye;
   $('#hRing').style.setProperty('--tone', tone || 'var(--line2)');
   $('#hScore').innerHTML = esc(d.score) + (d.suffix ? `<small>${esc(d.suffix)}</small>` : '');
   const rm = $('#hRemark'); rm.style.setProperty('--tone', tone || 'var(--ink2)');
   rm.innerHTML = (d.cl ? `<span class="word">${esc(d.cl.label)}</span>` : '<span class="word idle">Nhập điểm để bắt đầu</span>') + (d.prov ? '<span class="sub">tạm tính, còn thiếu điểm</span>' : '');
+
+  const rkBox = $('#hRank');
+  if (rkBox) {
+    if (!rk) {
+      rkBox.hidden = true;
+    } else {
+      rkBox.hidden = false;
+      const rTone = `var(--t-${rk.tone})`;
+      const badge = $('#hRankBadge');
+      badge.style.setProperty('--tone', rTone);
+      badge.textContent = `${rk.pct}% · ${rk.rank}`;
+      const fill = $('#hRankFill');
+      fill.style.setProperty('--tone', rTone);
+      fill.style.width = `${rk.pct}%`;
+    }
+  }
+
   const rl = $('#hRuler'), sig = d.bands.map(b => b.label + b.min).join('|') + '|' + d.max;
   let built = false;
   if (rl.dataset.sig !== sig) { rl.innerHTML = rulerHTML(d.bands, d.max, d.step); rl.dataset.sig = sig; built = true; }
@@ -124,7 +179,8 @@ function setHero(d) {
   $('#hStats').innerHTML = d.stats.map(s => `<div class="stat"><span>${esc(s.k)}</span><b>${s.v}</b></div>`).join('');
   $('#hNote').textContent = d.note || '';
   const m = $('#mini'); m.style.setProperty('--tone', tone || 'var(--ink2)');
-  $('#miniLab').textContent = d.mini; $('#miniVal').textContent = d.score;
+  $('#miniLab').textContent = d.mini;
+  $('#miniVal').textContent = d.score + (rk ? ` (${rk.pct}%)` : '');
 }
 let io;
 function watchHero() {
@@ -137,7 +193,9 @@ function watchHero() {
 
 /* ================= Học sinh ================= */
 const hsFoot = () => `<div class="goal"><label class="goal-row"><span>Mục tiêu điểm trung bình</span><input class="sc goal-in" data-f="target" inputmode="decimal" autocomplete="off" value="${esc(S.hs.target)}" aria-label="Mục tiêu điểm trung bình"></label><p class="goal-out" id="goalOut"></p></div>`;
-const banner = () => S.sample ? `<div class="banner"><span>Đang hiển thị dữ liệu mẫu để bạn xem thử.</span><button type="button" class="btn sm" data-act="clearSample">Xóa dữ liệu mẫu</button></div>` : '';
+const banner = () => S.sample
+  ? `<div class="banner"><span>Đang hiển thị dữ liệu mẫu để bạn xem thử.</span><button type="button" class="btn sm" data-act="clearSample">Xóa dữ liệu mẫu</button></div>`
+  : `<div class="banner muted-banner"><span>Muốn xem thử nhanh cách tính điểm?</span><button type="button" class="btn sm" data-act="loadSample">Nạp dữ liệu mẫu</button></div>`;
 
 function viewHS() {
   const h = S.hs;
@@ -378,9 +436,9 @@ function refreshOverview(c) {
 }
 
 /* ================= Khung trang ================= */
-function renderMode() { $$('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.mode))); }
 function renderTabs() {
   const el = $('#tabs');
+  if (!el) return;
   if (S.mode === 'hs') {
     el.setAttribute('aria-label', 'Học kỳ');
     el.innerHTML = [[1, 'Học kỳ 1'], [2, 'Học kỳ 2'], ['y', 'Cả năm']].map(([k, l]) => `<button type="button" class="tab" data-act="hsTerm" data-v="${k}" aria-pressed="${S.hs.term === k}">${l}</button>`).join('');
@@ -389,7 +447,8 @@ function renderTabs() {
     el.setAttribute('aria-label', 'Học kỳ');
     el.innerHTML = `<button type="button" class="tab" data-act="uniTab" data-v="all" aria-pressed="${u.tab === 'all'}">Tích lũy</button>`
       + u.terms.map((t, i) => `<button type="button" class="tab" data-act="uniTab" data-v="${t.id}" aria-pressed="${u.tab === t.id}">${esc(t.name.trim() || 'Học kỳ ' + (i + 1))}</button>`).join('')
-      + `<button type="button" class="tab add-t" data-act="addTerm">+ Học kỳ</button>`;
+      + `<button type="button" class="tab add-t" data-act="addTerm">+ Học kỳ</button>`
+      + (u.tab !== 'all' && curTerm() ? `<button type="button" class="tab del-t" data-act="delTerm">− Xóa học kỳ</button>` : '');
   }
   const a = $('.tab[aria-pressed="true"]', el); if (a) el.scrollLeft = a.offsetLeft - (el.clientWidth - a.offsetWidth) / 2;
 }
@@ -400,7 +459,7 @@ function renderList() {
 }
 function refresh() { if (S.mode === 'hs') refreshHS(); else refreshUni(); }
 function renderView() { $('#view').innerHTML = S.mode === 'hs' ? viewHS() : viewUni(); renderList(); refresh(); watchHero(); }
-function renderAll() { renderMode(); renderTabs(); renderView(); }
+function renderAll() { renderTabs(); renderView(); }
 
 /* ================= Thao tác ================= */
 function focusEl(sel) { const el = $(sel); if (!el) return; el.focus(); try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* bỏ qua */ } }
@@ -452,12 +511,12 @@ function delCourse(id) {
   toast(rm.name.trim() ? `Đã xóa “${rm.name.trim()}”` : 'Đã xóa môn học', () => { t.courses.splice(i, 0, rm); renderList(); refresh(); save(); });
 }
 function toggleTheme() {
-  const dark = S.theme ? S.theme === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = S.theme === 'dark';
   S.theme = dark ? 'light' : 'dark'; applyTheme(); save();
 }
 function applyTheme() { const r = document.documentElement; if (S.theme) r.setAttribute('data-theme', S.theme); else r.removeAttribute('data-theme'); }
 
-/* ----- hộp thoại cài đặt ----- */
+/* ----- Hộp thoại cài đặt ----- */
 const nf = (g, k, label, val, i) => `<label class="fld"><span class="lab">${label}</span><input class="sc" data-g="${g}" data-k="${k}"${i === undefined ? '' : ` data-i="${i}"`} inputmode="decimal" autocomplete="off" value="${esc(val)}"></label>`;
 const sel = (g, k, val, opts) => `<select class="sel" data-g="${g}" data-k="${k}">${opts.map(([v, l]) => `<option value="${v}"${String(val) === String(v) ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
 function cfgHS() {
@@ -502,7 +561,7 @@ function onCfg(t, g) {
   if (g === 'hs' && k === 'style') renderCfg();
 }
 
-/* ----- nhập / xuất ----- */
+/* ----- Nhập / Xuất ----- */
 let DL = null;
 function renderData() {
   const hs = S.mode === 'hs', yearTab = hs && S.hs.term === 'y';
@@ -516,10 +575,16 @@ function renderData() {
       <textarea id="impText" rows="5" placeholder="${esc(ph)}" aria-label="Dữ liệu cần nhập"${yearTab ? ' disabled' : ''}></textarea>
       <div class="row-btns"><label class="btn file">Chọn tệp CSV<input type="file" id="impFile" accept=".csv,.tsv,.txt,text/csv,text/plain"></label><button type="button" class="btn primary" data-act="doImport"${yearTab ? ' disabled' : ''}>Thêm vào ${esc(where)}</button></div></section>
     <section class="cfg"><h3>Xuất bảng điểm</h3>
-      <div class="row-btns" style="margin-top:0"><button type="button" class="btn primary" data-act="doXlsx"${DL ? '' : ' hidden'}>Tải tệp Excel</button><button type="button" class="btn" data-act="doCopy">Sao chép bảng</button></div>
+      <div class="row-btns" style="margin-top:0"><button type="button" class="btn primary" data-act="doXlsx">Tải tệp Excel (.xlsx)</button><button type="button" class="btn" data-act="doCopy">Sao chép bảng</button></div>
       <label class="fld" style="display:block;margin-top:12px"><span class="lab">Dấu thập phân khi sao chép</span>${sel('exp', 'sep', S.sep, [[',', 'Dấu phẩy (8,5) cho Excel tiếng Việt'], ['.', 'Dấu chấm (8.5)']])}</label>
       <p class="note">Tệp Excel lưu điểm dưới dạng số nên mở được ở mọi cài đặt ngôn ngữ.</p></section>
-    <section class="cfg"><button type="button" class="btn danger" data-act="resetAll">Xóa toàn bộ dữ liệu</button><p class="note">Xóa hết điểm và cài đặt đã lưu trên thiết bị này.</p></section>`;
+    <section class="cfg">
+      <div class="row-btns" style="margin-top:0">
+        <button type="button" class="btn" data-act="loadSampleDlg">Nạp lại dữ liệu mẫu</button>
+        <button type="button" class="btn danger" data-act="resetAll">Xóa toàn bộ dữ liệu</button>
+      </div>
+      <p class="note">Nạp dữ liệu mẫu để xem thử đầy đủ các tính năng, hoặc xóa hết điểm đã lưu trên thiết bị.</p>
+    </section>`;
 }
 function openDlg(id) {
   const d = $('#' + id);
@@ -567,10 +632,19 @@ async function copyText(t) {
 }
 async function doCopy() { const ok = await copyText(toTSV(exportTable().rows)); toast(ok ? 'Đã sao chép. Dán vào Excel hoặc Google Sheets.' : 'Không sao chép được. Hãy thử tải tệp Excel.'); }
 async function doXlsx() {
-  if (!DL) return;
   const { rows, name, file } = exportTable();
-  try { await DL.save({ filename: file, data: L.xlsx(rows, name) }); toast('Đã gửi tệp Excel để lưu.'); }
-  catch (e) { if (e && e.code === 'declined') return; toast('Không lưu được tệp. Hãy thử “Sao chép bảng”.'); }
+  const data = L.xlsx(rows, name);
+  if (DL) {
+    try { await DL.save({ filename: file, data }); toast('Đã gửi tệp Excel để lưu.'); return; }
+    catch (e) { if (e && e.code === 'declined') return; }
+  }
+  const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = file;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast('Đã tải tệp Excel.');
 }
 function doImport() {
   const txt = ($('#impText') || {}).value || '';
@@ -619,7 +693,6 @@ function onClick(e) {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, v = b.dataset.v;
   switch (a) {
-    case 'mode': S.mode = v; renderAll(); save(); break;
     case 'hsTerm': S.hs.term = v === 'y' ? 'y' : +v; renderTabs(); renderView(); save(); break;
     case 'uniTab': S.uni.tab = v; renderTabs(); renderView(); save(); window.scrollTo({ top: 0 }); break;
     case 'addTerm': addTerm(); break;
@@ -637,6 +710,8 @@ function onClick(e) {
     case 'openData': openDlg('dlgData'); break;
     case 'theme': toggleTheme(); break;
     case 'clearSample': wipe(); renderTabs(); renderView(); save(); toast('Đã xóa dữ liệu mẫu.'); break;
+    case 'loadSample': loadSampleData(); renderTabs(); renderView(); save(); toast('Đã nạp dữ liệu mẫu.'); break;
+    case 'loadSampleDlg': loadSampleData(); $('#dlgData').close(); renderTabs(); renderView(); save(); toast('Đã nạp dữ liệu mẫu.'); break;
     case 'resetCfg': if (S.mode === 'hs') S.hs.cfg = defHs(); else S.uni.cfg = defUni(); save(); renderCfg(); renderTabs(); renderView(); break;
     case 'scaleAdd': S.uni.cfg.scale.push({ l: '', min: '', gp: '' }); save(); renderCfg(); break;
     case 'scaleDel': if (S.uni.cfg.scale.length > 1) { S.uni.cfg.scale.splice(+b.dataset.i, 1); save(); renderCfg(); rerender(); } break;
@@ -682,70 +757,28 @@ $$('[data-ico]').forEach(el => { el.innerHTML = ico[el.dataset.ico] || ''; });
 (function boot() {
   const saved = load();
   S = saved ? normalize(saved) : fresh();
-  applyTheme(); renderAll();
-  (async () => {
-    try { if (window.claude && typeof window.claude.use === 'function') DL = await window.claude.use('downloads'); } catch (e) { DL = null; }
-    if (DL && $('#dlgData').open) renderData();
-  })();
-})();
+  const pageMode = document.body.dataset.page;
+  if (pageMode === 'hs' || pageMode === 'uni') S.mode = pageMode;
 
-/* Cập nhật heroShell và setHero trong app.js */
-function heroShell(foot) {
-  return `<section class="hero" id="hero">
-    <p class="h-eye" id="hEye"></p>
-    <div class="h-main">
-      <div class="ring draw" id="hRing"><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="${RING_D}"/></svg><div class="score" id="hScore">—</div></div>
-      <div class="remark" id="hRemark"></div>
-    </div>
-    <div class="ruler" id="hRuler"></div>
-    <div class="rank-box" id="hRank" hidden>
-      <div class="rank-head">
-        <span class="rank-title">Xếp hạng theo tỉ lệ phần trăm</span>
-        <span class="rank-badge tint" id="hRankBadge"></span>
-      </div>
-      <div class="rank-bar"><i id="hRankFill" style="width:1%"></i></div>
-      <div class="rank-scale"><span>1%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-    </div>
-    <div class="stats" id="hStats"></div>
-    <p class="h-note" id="hNote"></p>
-    ${foot || ''}
-  </section>`;
-}
-
-function setHero(d) {
-  const tone = d.cl ? `var(--t-${d.cl.tone})` : null;
-  const rk = S.mode === 'uni' ? L.uniPctRank(d.value, d.max) : L.pctRank(d.value, d.max);
-  $('#hEye').textContent = d.eye;
-  $('#hRing').style.setProperty('--tone', tone || 'var(--line2)');
-  $('#hScore').innerHTML = esc(d.score) + (d.suffix ? `<small>${esc(d.suffix)}</small>` : '');
-  const rm = $('#hRemark'); rm.style.setProperty('--tone', tone || 'var(--ink2)');
-  rm.innerHTML = (d.cl ? `<span class="word">${esc(d.cl.label)}</span>` : '<span class="word idle">Nhập điểm để bắt đầu</span>') + (d.prov ? '<span class="sub">tạm tính, còn thiếu điểm</span>' : '');
-  
-  const rkBox = $('#hRank');
-  if (rkBox) {
-    if (!rk) {
-      rkBox.hidden = true;
-    } else {
-      rkBox.hidden = false;
-      const rTone = `var(--t-${rk.tone})`;
-      const badge = $('#hRankBadge');
-      badge.style.setProperty('--tone', rTone);
-      badge.textContent = `${rk.pct}% · ${rk.rank}`;
-      const fill = $('#hRankFill');
-      fill.style.setProperty('--tone', rTone);
-      fill.style.width = `${rk.pct}%`;
-    }
+  // Nếu dữ liệu đã lưu bị trống hoàn toàn (chưa có điểm nào), tự động nạp dữ liệu mẫu
+  const hsEmpty = S.hs.subjects.every(sub =>
+    [1, 2].every(t => !sub.t[t].gk && !sub.t[t].ck && sub.t[t].tx.every(v => !String(v).trim()))
+  );
+  const uniEmpty = S.uni.terms.every(tm =>
+    tm.courses.every(c => !String(c.name).trim() && !String(c.sc).trim())
+  );
+  if (S.mode === 'hs' && hsEmpty) {
+    S.hs.subjects = sampleHS();
+    S.sample = true;
+  } else if (S.mode === 'uni' && uniEmpty) {
+    S.uni.terms = sampleUni();
+    S.uni.tab = 'all';
+    S.sample = true;
   }
 
-  const rl = $('#hRuler'), sig = d.bands.map(b => b.label + b.min).join('|') + '|' + d.max;
-  let built = false;
-  if (rl.dataset.sig !== sig) { rl.innerHTML = rulerHTML(d.bands, d.max, d.step); rl.dataset.sig = sig; built = true; }
-  const pin = $('.pin', rl);
-  const place = () => { if (!pin) return; if (d.value === null) { pin.style.opacity = '0'; } else { pin.style.opacity = '1'; pin.style.left = Math.max(0, Math.min(100, d.value / d.max * 100)) + '%'; } };
-  if (built && pin) { pin.style.left = '0%'; pin.style.opacity = '0'; requestAnimationFrame(() => requestAnimationFrame(place)); } else place();
-  $('#hStats').innerHTML = d.stats.map(s => `<div class="stat"><span>${esc(s.k)}</span><b>${s.v}</b></div>`).join('');
-  $('#hNote').textContent = d.note || '';
-  const m = $('#mini'); m.style.setProperty('--tone', tone || 'var(--ink2)');
-  $('#miniLab').textContent = d.mini;
-  $('#miniVal').textContent = d.score + (rk ? ` (${rk.pct}%)` : '');
-}
+  applyTheme();
+  renderAll();
+  (async () => {
+    try { if (window.claude && typeof window.claude.use === 'function') DL = await window.claude.use('downloads'); } catch (e) { DL = null; }
+  })();
+})();
