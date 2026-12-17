@@ -573,7 +573,6 @@ function renderData() {
   $('#dataBody').innerHTML = `<section class="cfg"><h3>Nhập nhanh từ bảng tính</h3><p class="note" style="margin-top:0">${guide}</p>
       ${yearTab ? '<p class="note warn">Chuyển sang Học kỳ 1 hoặc Học kỳ 2 để nhập điểm.</p>' : ''}
       <textarea id="impText" rows="5" placeholder="${esc(ph)}" aria-label="Dữ liệu cần nhập"${yearTab ? ' disabled' : ''}></textarea>
-      <div class="row-btns"><label class="btn file">Chọn tệp CSV<input type="file" id="impFile" accept=".csv,.tsv,.txt,text/csv,text/plain"></label><button type="button" class="btn primary" data-act="doImport"${yearTab ? ' disabled' : ''}>Thêm vào ${esc(where)}</button></div></section>
     <section class="cfg"><h3>Xuất bảng điểm</h3>
       <div class="row-btns" style="margin-top:0"><button type="button" class="btn primary" data-act="doXlsx">Tải tệp Excel (.xlsx)</button><button type="button" class="btn" data-act="doCopy">Sao chép bảng</button></div>
       <label class="fld" style="display:block;margin-top:12px"><span class="lab">Dấu thập phân khi sao chép</span>${sel('exp', 'sep', S.sep, [[',', 'Dấu phẩy (8,5) cho Excel tiếng Việt'], ['.', 'Dấu chấm (8.5)']])}</label>
