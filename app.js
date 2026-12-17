@@ -568,11 +568,12 @@ function renderData() {
   const tm = curTerm(), where = hs ? `Học kỳ ${S.hs.term}` : (S.uni.tab !== 'all' && tm ? (tm.name.trim() || 'học kỳ này') : (S.uni.terms.length ? S.uni.terms[S.uni.terms.length - 1].name.trim() || 'học kỳ cuối' : 'học kỳ mới'));
   const guide = hs
     ? 'Mỗi dòng một môn: <b>tên môn</b>, các điểm thường xuyên, rồi <b>giữa kỳ</b> và <b>cuối kỳ</b>. Cột cách nhau bằng Tab (dán từ Excel hoặc Google Sheets), dấu chấm phẩy hoặc dấu phẩy. Môn đã có sẽ được cập nhật theo tên.'
-    : 'Mỗi dòng một môn: <b>tên môn</b>, <b>số tín chỉ</b>, <b>điểm</b> (hệ 10 hoặc điểm chữ). Dán từ Excel, Google Sheets hoặc tệp CSV.';
+    : 'Mỗi dòng một môn: <b>tên môn</b>, <b>số tín chỉ</b>, <b>điểm</b> (hệ 10 hoặc điểm chữ). Dán từ Excel, Google Sheets hoặc bảng tính.';
   const ph = hs ? 'Toán\t8\t9\t7.5\t8.5\t9' : 'Giải tích 1\t3\t8.5';
   $('#dataBody').innerHTML = `<section class="cfg"><h3>Nhập nhanh từ bảng tính</h3><p class="note" style="margin-top:0">${guide}</p>
       ${yearTab ? '<p class="note warn">Chuyển sang Học kỳ 1 hoặc Học kỳ 2 để nhập điểm.</p>' : ''}
       <textarea id="impText" rows="5" placeholder="${esc(ph)}" aria-label="Dữ liệu cần nhập"${yearTab ? ' disabled' : ''}></textarea>
+      <div class="row-btns"><button type="button" class="btn primary" data-act="doImport"${yearTab ? ' disabled' : ''}>Nhập vào ${esc(where)}</button></div></section>
     <section class="cfg"><h3>Xuất bảng điểm</h3>
       <div class="row-btns" style="margin-top:0"><button type="button" class="btn primary" data-act="doXlsx">Tải tệp Excel (.xlsx)</button><button type="button" class="btn" data-act="doCopy">Sao chép bảng</button></div>
       <label class="fld" style="display:block;margin-top:12px"><span class="lab">Dấu thập phân khi sao chép</span>${sel('exp', 'sep', S.sep, [[',', 'Dấu phẩy (8,5) cho Excel tiếng Việt'], ['.', 'Dấu chấm (8.5)']])}</label>
@@ -632,7 +633,14 @@ async function copyText(t) {
 async function doCopy() { const ok = await copyText(toTSV(exportTable().rows)); toast(ok ? 'Đã sao chép. Dán vào Excel hoặc Google Sheets.' : 'Không sao chép được. Hãy thử tải tệp Excel.'); }
 async function doXlsx() {
   const { rows, name, file } = exportTable();
-  const data = L.xlsx(rows, name);
+  const isUni = S.mode === 'uni';
+  const title = isUni
+    ? 'SUNEDU – BẢNG TỔNG HỢP ĐIỂM & GPA SINH VIÊN'
+    : `SUNEDU – BẢNG ĐIỂM HỌC SINH (${name.toUpperCase()})`;
+  const data = L.xlsx(rows, name, {
+    title,
+    dec: isUni ? 2 : L.hsCfg(S.hs.cfg).dec
+  });
   if (DL) {
     try { await DL.save({ filename: file, data }); toast('Đã gửi tệp Excel để lưu.'); return; }
     catch (e) { if (e && e.code === 'declined') return; }
@@ -733,10 +741,7 @@ function onClick(e) {
   }
 }
 document.addEventListener('input', onInput);
-document.addEventListener('change', e => {
-  if (e.target && e.target.id === 'impFile') { const f = e.target.files && e.target.files[0]; if (f && f.text) f.text().then(txt => { const ta = $('#impText'); if (ta) ta.value = txt; }); return; }
-  onInput(e);
-});
+document.addEventListener('change', onInput);
 document.addEventListener('click', onClick);
 document.addEventListener('focusin', e => { const t = e.target; if (t && t.matches && t.matches('input.sc:not([data-g])')) setTimeout(() => { try { t.select(); } catch (er) { /* bỏ qua */ } }, 0); });
 document.addEventListener('keydown', e => {
@@ -759,7 +764,6 @@ $$('[data-ico]').forEach(el => { el.innerHTML = ico[el.dataset.ico] || ''; });
   const pageMode = document.body.dataset.page;
   if (pageMode === 'hs' || pageMode === 'uni') S.mode = pageMode;
 
-  // Nếu dữ liệu đã lưu bị trống hoàn toàn (chưa có điểm nào), tự động nạp dữ liệu mẫu
   const hsEmpty = S.hs.subjects.every(sub =>
     [1, 2].every(t => !sub.t[t].gk && !sub.t[t].ck && sub.t[t].tx.every(v => !String(v).trim()))
   );
