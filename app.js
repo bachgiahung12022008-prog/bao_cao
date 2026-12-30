@@ -73,12 +73,20 @@ const KEY = 'so-diem-v1';
 let S = null;
 function fresh() {
   return { v: 1, mode: 'hs', theme: null, sample: true, sep: ',',
+    profile: { name: '', id: '', cls: '', school: '' },
     hs: { term: 1, target: '8.5', cfg: defHs(), subjects: sampleHS() },
     uni: { tab: 'all', cfg: defUni(), plan: { target: '3.2', remain: '35' }, terms: sampleUni() } };
 }
 function normalize(o) {
   const f = fresh(), h = o.hs || {}, u = o.uni || {};
   const s = { v: 1, mode: o.mode === 'uni' ? 'uni' : 'hs', theme: o.theme === 'dark' || o.theme === 'light' ? o.theme : null, sample: !!o.sample, sep: o.sep === '.' ? '.' : ',' };
+  const p = o.profile || {};
+  s.profile = {
+    name: String(p.name || ''),
+    id: String(p.id || ''),
+    cls: String(p.cls || ''),
+    school: String(p.school || '')
+  };
   s.hs = { term: [1, 2, 'y'].indexOf(h.term) >= 0 ? h.term : 1, target: h.target != null ? String(h.target) : '8.5', cfg: Object.assign(defHs(), h.cfg || {}), subjects: Array.isArray(h.subjects) ? h.subjects : f.hs.subjects };
   if (!Array.isArray(s.hs.cfg.cuts) || s.hs.cfg.cuts.length < 4) s.hs.cfg.cuts = defHs().cuts;
   const fix = d => ({ tx: Array.isArray(d && d.tx) && d.tx.length ? d.tx.map(String) : ['', '', ''], gk: d && d.gk != null ? String(d.gk) : '', ck: d && d.ck != null ? String(d.ck) : '' });
@@ -197,12 +205,24 @@ const banner = () => S.sample
   ? `<div class="banner"><span>Đang hiển thị dữ liệu mẫu để bạn xem thử.</span><button type="button" class="btn sm" data-act="clearSample">Xóa dữ liệu mẫu</button></div>`
   : `<div class="banner muted-banner"><span>Muốn xem thử nhanh cách tính điểm?</span><button type="button" class="btn sm" data-act="loadSample">Nạp dữ liệu mẫu</button></div>`;
 
+function hsProfileBox() {
+  const p = S.profile || {};
+  return `<section class="panel profile-box">
+    <h3>Thông tin học sinh</h3>
+    <div class="pf-grid">
+      <label class="fld"><span class="lab">Họ và tên</span><input class="sc pf-in" data-f="pf_name" value="${esc(p.name)}" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name"></label>
+      <label class="fld"><span class="lab">Lớp</span><input class="sc pf-in" data-f="pf_cls" value="${esc(p.cls)}" placeholder="Ví dụ: 12A1" autocomplete="off"></label>
+      <label class="fld"><span class="lab">Tên trường</span><input class="sc pf-in" data-f="pf_school" value="${esc(p.school)}" placeholder="Ví dụ: THPT chuyên..." autocomplete="organization"></label>
+    </div>
+  </section>`;
+}
+
 function viewHS() {
   const h = S.hs;
   if (h.term === 'y') {
-    return banner() + heroShell('') + `<section class="panel"><h3>Điểm từng môn</h3><div id="yearTbl"></div></section><section class="panel"><h3>So sánh giữa các môn</h3><div class="bars" id="bars"></div></section>`;
+    return banner() + hsProfileBox() + heroShell('') + `<section class="panel"><h3>Điểm từng môn</h3><div id="yearTbl"></div></section><section class="panel"><h3>So sánh giữa các môn</h3><div class="bars" id="bars"></div></section>`;
   }
-  return banner() + heroShell(hsFoot()) + `<div class="list" id="list"></div><button type="button" class="add" data-act="addSub">${ico.plus}Thêm môn</button><section class="panel"><h3>So sánh giữa các môn</h3><div class="bars" id="bars"></div></section>`;
+  return banner() + hsProfileBox() + heroShell(hsFoot()) + `<div class="list" id="list"></div><button type="button" class="add" data-act="addSub">${ico.plus}Thêm môn</button><section class="panel"><h3>So sánh giữa các môn</h3><div class="bars" id="bars"></div></section>`;
 }
 function subHTML(s) {
   const t = S.hs.term, d = s.t[t], cfg = L.hsCfg(S.hs.cfg);
@@ -308,14 +328,26 @@ function planPanel() {
     <div class="chips">${chips}</div>
     <div class="plan-out" id="planOut"></div></section>`;
 }
+function profileBox() {
+  const p = S.profile || {};
+  return `<section class="panel profile-box">
+    <h3>Thông tin sinh viên</h3>
+    <div class="pf-grid">
+      <label class="fld"><span class="lab">Họ và tên</span><input class="sc pf-in" data-f="pf_name" value="${esc(p.name)}" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name"></label>
+      <label class="fld"><span class="lab">Mã sinh viên</span><input class="sc pf-in" data-f="pf_id" value="${esc(p.id)}" placeholder="Ví dụ: 26IT001" autocomplete="off"></label>
+      <label class="fld"><span class="lab">Lớp</span><input class="sc pf-in" data-f="pf_cls" value="${esc(p.cls)}" placeholder="Ví dụ: CNTT K1" autocomplete="off"></label>
+      <label class="fld"><span class="lab">Tên trường</span><input class="sc pf-in" data-f="pf_school" value="${esc(p.school)}" placeholder="Ví dụ: Trường Đại học Nghệ An" autocomplete="organization"></label>
+    </div>
+  </section>`;
+}
 function viewUni() {
   const u = S.uni, t = curTerm();
   if (!t) {
-    return banner() + heroShell('') + (u.terms.length
+    return banner() + profileBox() + heroShell('') + (u.terms.length
       ? `<section class="panel"><h3>GPA theo học kỳ</h3><div class="chart" id="chart"></div><div class="legend"><span><i class="d1"></i>GPA học kỳ</span><span><i class="d2"></i>GPA tích lũy</span></div></section><section class="panel"><h3>Các học kỳ</h3><div id="termTbl"></div></section>`
       : `<section class="panel"><p class="empty">Chưa có học kỳ nào. Thêm học kỳ đầu tiên, rồi nhập môn học và điểm.</p><button type="button" class="btn primary" data-act="addTerm">Thêm học kỳ</button></section>`) + planPanel();
   }
-  return banner() + `<div class="termbar"><input class="tname" data-f="tname" value="${esc(t.name)}" placeholder="Tên học kỳ" aria-label="Tên học kỳ" autocomplete="off"><button type="button" class="icon-btn danger" data-act="delTerm" aria-label="Xóa học kỳ này">${ico.trash}</button></div>`
+  return banner() + profileBox() + `<div class="termbar"><input class="tname" data-f="tname" value="${esc(t.name)}" placeholder="Tên học kỳ" aria-label="Tên học kỳ" autocomplete="off"><button type="button" class="icon-btn danger" data-act="delTerm" aria-label="Xóa học kỳ này">${ico.trash}</button></div>`
     + heroShell('') + `<div class="list" id="list"></div><button type="button" class="add" data-act="addCourse">${ico.plus}Thêm môn học</button>`;
 }
 function courseHTML(c) {
@@ -637,8 +669,17 @@ async function doXlsx() {
   const title = isUni
     ? 'SUNEDU – BẢNG TỔNG HỢP ĐIỂM & GPA SINH VIÊN'
     : `SUNEDU – BẢNG ĐIỂM HỌC SINH (${name.toUpperCase()})`;
+  const p = S.profile || {};
+  const info = [
+    p.name ? `Họ tên: ${p.name}` : '',
+    p.id ? `MSV: ${p.id}` : '',
+    p.cls ? `Lớp: ${p.cls}` : '',
+    p.school ? `Trường: ${p.school}` : ''
+  ].filter(Boolean).join('  |  ');
+  const subtitle = info ? `${info}  |  Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}` : `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
   const data = L.xlsx(rows, name, {
     title,
+    subtitle,
     dec: isUni ? 2 : L.hsCfg(S.hs.cfg).dec
   });
   if (DL) {
@@ -693,6 +734,10 @@ function onInput(e) {
   else if (f === 'tname' && tm) { tm.name = t.value; renderTabs(); }
   else if (f === 'ptarget') S.uni.plan.target = t.value;
   else if (f === 'premain') S.uni.plan.remain = t.value;
+  else if (f === 'pf_name') { S.profile.name = t.value; save(); return; }
+  else if (f === 'pf_id') { S.profile.id = t.value; save(); return; }
+  else if (f === 'pf_cls') { S.profile.cls = t.value; save(); return; }
+  else if (f === 'pf_school') { S.profile.school = t.value; save(); return; }
   else return;
   refresh(); save();
 }
