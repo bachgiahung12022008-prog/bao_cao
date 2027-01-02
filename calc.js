@@ -417,8 +417,18 @@ const L = (() => {
 
         let styleId = 4; // mặc định text căn giữa
         if (isHeader) styleId = 3;
-        else if (isSummary) styleId = isNum ? (dec === 2 ? 9 : 8) : 7;
-        else if (isNum) styleId = Number.isInteger(v) ? 5 : (dec === 2 ? 6 : 5);
+        else if (isSummary) {
+          const isLastSummary = ri === rows.length - 1;
+          const isFirstSummary = !hasSummaryBlock || ri === blankIdx + 1;
+          const isIntSummary = isNum && Number.isInteger(v) && (String(r[0] || '').toLowerCase().includes('tín chỉ'));
+          if (isNum) styleId = isIntSummary ? 15 : (dec === 2 ? 9 : 8);
+          else styleId = 7;
+          if (isFirstSummary && !isLastSummary) styleId = isNum ? (isIntSummary ? 15 : (dec === 2 ? 16 : 17)) : 18;
+        }
+        else if (isNum) {
+          const isCreditCol = (colCount === 8 && ci === 2);
+          styleId = isCreditCol ? 4 : (dec === 2 ? 6 : 5);
+        }
         else styleId = isTextLeft ? 10 : 4;
 
         // Zebra striping cho các dòng dữ liệu chẵn
@@ -469,7 +479,7 @@ const L = (() => {
     <fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/></patternFill></fill>
   </fills>
-  <borders count="3">
+  <borders count="4">
     <border><left/><right/><top/><bottom/><diagonal/></border>
     <border>
       <left style="thin"><color rgb="FFCBD5E1"/></left>
@@ -480,12 +490,18 @@ const L = (() => {
     <border>
       <left style="thin"><color rgb="FF93C5FD"/></left>
       <right style="thin"><color rgb="FF93C5FD"/></right>
-      <top style="medium"><color rgb="FF2563EB"/></top>
+      <top style="thin"><color rgb="FF93C5FD"/></top>
       <bottom style="double"><color rgb="FF2563EB"/></bottom>
+    </border>
+    <border>
+      <left style="thin"><color rgb="FF93C5FD"/></left>
+      <right style="thin"><color rgb="FF93C5FD"/></right>
+      <top style="medium"><color rgb="FF2563EB"/></top>
+      <bottom style="thin"><color rgb="FF93C5FD"/></bottom>
     </border>
   </borders>
   <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-  <cellXfs count="15">
+  <cellXfs count="19">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
     <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
     <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
@@ -501,6 +517,10 @@ const L = (() => {
     <xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="165" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="4" fillId="4" borderId="3" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="4" fillId="4" borderId="3" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="4" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
   </cellXfs>
 </styleSheet>`;
 
