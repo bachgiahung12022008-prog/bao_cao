@@ -331,3 +331,17 @@ textarea{width:100%;min-height:128px;padding:10px 12px;border:1px solid var(--li
   .brow{grid-template-columns:100px minmax(0,1fr) 76px}
 }
 @media (prefers-reduced-motion:reduce){.pin,.track i,.rank-bar i{transition:none}}
+
+/* Thông tin sinh viên */
+.profile-box { margin-bottom: 16px; }
+.pf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.pf-in {
+  width: 100%;
+  text-align: left;
+  font-weight: 500;
+  padding: 9px 12px;
+}
